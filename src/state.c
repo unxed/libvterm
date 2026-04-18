@@ -861,6 +861,10 @@ static void set_dec_mode(VTermState *state, int num, int val)
   case 2004:
     state->mode.bracketpaste = val;
     break;
+  case 9001:
+    settermprop_bool(state, VTERM_PROP_WIN32INPUT, val);
+    state->mode.win32_input = val;
+    break;
 
   default:
     DEBUG_LOG("libvterm: Unknown DEC mode %d\n", num);
@@ -935,6 +939,9 @@ static void request_dec_mode(VTermState *state, int num)
 
     case 2004:
       reply = state->mode.bracketpaste;
+      break;
+    case 9001:
+      reply = state->mode.win32_input;
       break;
 
     default:
@@ -2114,6 +2121,7 @@ void vterm_state_reset(VTermState *state, int hard)
   state->mode.leftrightmargin = 0;
   state->mode.bracketpaste    = 0;
   state->mode.report_focus    = 0;
+  state->mode.win32_input     = 0;
 
   state->mouse_flags = 0;
 
@@ -2260,6 +2268,9 @@ int vterm_state_set_termprop(VTermState *state, VTermProp prop, VTermValue *val)
     return 1;
   case VTERM_PROP_FOCUSREPORT:
     state->mode.report_focus = val->boolean;
+    return 1;
+  case VTERM_PROP_WIN32INPUT:
+    state->mode.win32_input = val->boolean;
     return 1;
 
   case VTERM_N_PROPS:

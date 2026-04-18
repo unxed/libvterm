@@ -1,0 +1,64 @@
+INIT
+WANTSTATE p
+
+!Mode activation and query
+PUSH "\e[?9001h"
+  settermprop 10 true
+PUSH "\e[?9001\$p"
+  output "\e[?9001;1\$y"
+
+!Win32 input generation (Ctrl+F1 sequence example)
+!VK_CONTROL=17, SC=29, UC=0, KD=1, CS=8, RC=1
+INWIN32 17 29 0 1 8 1
+  output "\e[17;29;0;1;8;1_"
+!VK_F1=112, SC=59, UC=0, KD=1, CS=8, RC=1
+INWIN32 112 59 0 1 8 1
+  output "\e[112;59;0;1;8;1_"
+
+!Mode deactivation
+PUSH "\e[?9001l"
+  settermprop 10 false
+PUSH "\e[?9001\$p"
+  output "\e[?9001;2\$y"
+
+!No output when mode is disabled
+INWIN32 17 29 0 1 8 1
+
+!Reset (RIS) should disable the mode
+PUSH "\e[?9001h"
+  settermprop 10 true
+PUSH "\ec"
+  settermprop 1 true
+  settermprop 2 true
+  settermprop 7 1
+!Verify mode is off via query and lack of output
+PUSH "\e[?9001\$p"
+  output "\e[?9001;2\$y"
+INWIN32 17 29 0 1 8 1
+
+!Edge Case: Combined DECSET (Mouse 1000 + Win32 9001)
+PUSH "\e[?1000;9001h"
+  settermprop 8 1
+  settermprop 10 true
+INWIN32 17 29 0 1 8 1
+  output "\e[17;29;0;1;8;1_"
+
+!Edge Case: 8-bit controls (S8C1T)
+!First, enable 8-bit output mode
+PUSH "\e G"
+INWIN32 17 29 0 1 8 1
+  output "\x9b17;29;0;1;8;1_"
+!Switch back to 7-bit
+PUSH "\e F"
+INWIN32 17 29 0 1 8 1
+  output "\e[17;29;0;1;8;1_"
+
+!Edge Case: Idempotency (Setting already enabled mode)
+PUSH "\e[?9001h"
+  settermprop 10 true
+INWIN32 17 29 0 1 8 1
+  output "\e[17;29;0;1;8;1_"
+
+!Cleanup
+PUSH "\e[?9001l"
+  settermprop 10 false

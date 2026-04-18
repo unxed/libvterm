@@ -227,3 +227,10 @@ void vterm_keyboard_end_paste(VTerm *vt)
   if(vt->state->mode.bracketpaste)
     vterm_push_output_sprintf_ctrl(vt, C1_CSI, "201~");
 }
+void vterm_keyboard_win32(VTerm *vt, int vk, int sc, int uc, int kd, int cs, int rc)
+{
+  if(vt->state && !vt->state->mode.win32_input)
+    return;
+
+  vterm_push_output_sprintf_ctrl(vt, C1_CSI, "%d;%d;%d;%d;%d;%d_", vk, sc, uc, kd, cs, rc);
+}

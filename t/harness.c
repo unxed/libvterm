@@ -851,6 +851,11 @@ int main(int argc, char **argv)
 
       vterm_keyboard_key(vt, key, mod);
     }
+    else if(strstartswith(line, "INWIN32 ")) {
+      int vk, sc, uc, kd, cs, rc;
+      if(sscanf(line + 8, "%d %d %d %d %d %d", &vk, &sc, &uc, &kd, &cs, &rc) == 6)
+        vterm_keyboard_win32(vt, vk, sc, uc, kd, cs, rc);
+    }
 
     else if(strstartswith(line, "PASTE ")) {
       char *linep = line + 6;
